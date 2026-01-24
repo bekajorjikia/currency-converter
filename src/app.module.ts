@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import configuration from './config/configuration';
-import { MonobankModule } from './monobank/monobank.module';
+import { CurrencyConversionModule } from './currency-conversion/currency-conversion.module';
 import { HttpExceptionFilter } from './filters/http-exception.filter';
+import { CacheModule } from './common/services/cache.module';
 
 @Module({
   imports: [
@@ -13,9 +13,10 @@ import { HttpExceptionFilter } from './filters/http-exception.filter';
       envFilePath: '.env',
       load: [configuration],
     }),
-    MonobankModule,
+    CacheModule, // Global cache module
+    CurrencyConversionModule, // Provides CurrencyConversionService and Strategy Pattern
   ],
   controllers: [AppController],
-  providers: [AppService, HttpExceptionFilter],
+  providers: [HttpExceptionFilter],
 })
 export class AppModule {}
