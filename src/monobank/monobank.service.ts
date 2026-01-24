@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { HttpService } from '@nestjs/axios';
 import { firstValueFrom } from 'rxjs';
 import axiosRetry from 'axios-retry';
+import CircuitBreaker from 'opossum';
 import { MonobankApiException } from '../common/exceptions/monobank-api.exception';
 
 export interface MonobankRate {
@@ -18,6 +19,7 @@ export interface MonobankRate {
 export class MonobankService {
   private readonly logger = new Logger(MonobankService.name);
   private readonly apiUrl: string;
+  private readonly circuitBreaker: CircuitBreaker;
 
   constructor(
     private readonly httpService: HttpService,
@@ -46,27 +48,56 @@ export class MonobankService {
         );
       },
     });
+
+    // Configure Circuit Breaker
+    // Opens after 5 failures, resets after 30 seconds
+    const circuitBreakerOptions = {
+      timeout: 5000, // 5 seconds timeout
+      errorThresholdPercentage: 50, // Open circuit after 50% of requests fail
+      resetTimeout: 30000, // Try again after 30 seconds
+      rollingCountTimeout: 60000, // Count failures over 60 seconds
+      rollingCountBuckets: 10, // 10 buckets for rolling window
+      name: 'MonobankAPI',
+    };
+
+    this.circuitBreaker = new CircuitBreaker(
+      this.fetchExchangeRatesInternal.bind(this),
+      circuitBreakerOptions,
+    );
+
+    // Circuit Breaker event handlers
+    this.circuitBreaker.on('open', () => {
+      this.logger.error('Circuit breaker opened - Monobank API is unavailable');
+    });
+
+    this.circuitBreaker.on('halfOpen', () => {
+      this.logger.log('Circuit breaker half-open - testing Monobank API');
+    });
+
+    this.circuitBreaker.on('close', () => {
+      this.logger.log('Circuit breaker closed - Monobank API is healthy');
+    });
+
+    this.circuitBreaker.on('failure', (error) => {
+      this.logger.warn('Circuit breaker recorded failure:', error.message);
+    });
   }
 
+  /**
+   * Fetches exchange rates from Monobank API
+   * Protected by Circuit Breaker pattern to prevent cascading failures
+   */
   async fetchExchangeRates(): Promise<MonobankRate[]> {
     try {
-      const response = await firstValueFrom(
-        this.httpService.get<MonobankRate[]>(this.apiUrl, {
-          timeout: 5000,
-          headers: {
-            'User-Agent': 'Currency-Converter/1.0',
-          },
-        }),
-      );
-
-      if (!response.data || !Array.isArray(response.data)) {
+      return await this.circuitBreaker.fire();
+    } catch (error) {
+      // Circuit breaker errors
+      if (error.name === 'CircuitBreakerOpenError') {
         throw new MonobankApiException(
-          'Invalid response format from Monobank API',
+          'Monobank API is currently unavailable. Please try again later.',
         );
       }
 
-      return response.data;
-    } catch (error) {
       // If it's already a MonobankApiException, re-throw it
       if (error instanceof MonobankApiException) {
         throw error;
@@ -79,6 +110,29 @@ export class MonobankService {
         error instanceof Error ? error : new Error(String(error)),
       );
     }
+  }
+
+  /**
+   * Internal method that performs the actual API call
+   * Wrapped by Circuit Breaker
+   */
+  private async fetchExchangeRatesInternal(): Promise<MonobankRate[]> {
+    const response = await firstValueFrom(
+      this.httpService.get<MonobankRate[]>(this.apiUrl, {
+        timeout: 5000,
+        headers: {
+          'User-Agent': 'Currency-Converter/1.0',
+        },
+      }),
+    );
+
+    if (!response.data || !Array.isArray(response.data)) {
+      throw new MonobankApiException(
+        'Invalid response format from Monobank API',
+      );
+    }
+
+    return response.data;
   }
 }
 
