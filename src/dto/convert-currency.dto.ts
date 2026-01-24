@@ -1,4 +1,4 @@
-import { IsString, Length, IsNumber, Min, Matches } from 'class-validator';
+import { IsString, Length, IsNumber, Min, Max, Matches } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
@@ -35,9 +35,16 @@ export class ConvertCurrencyDto {
     description: 'Amount to convert',
     example: 100.5,
     minimum: 0.01,
+    maximum: Number.MAX_SAFE_INTEGER,
   })
-  @IsNumber({}, { message: 'amount must be a number' })
+  @IsNumber(
+    { maxDecimalPlaces: 2 },
+    { message: 'amount must be a number with at most 2 decimal places' },
+  )
   @Min(0.01, { message: 'amount must be greater than 0' })
+  @Max(Number.MAX_SAFE_INTEGER, {
+    message: 'amount exceeds maximum safe integer value',
+  })
   amount: number;
 }
 
