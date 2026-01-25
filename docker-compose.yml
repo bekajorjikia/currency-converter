@@ -6,9 +6,8 @@ services:
     container_name: currency-converter-app
     ports:
       - "${PORT:-3000}:3000"
-    # env_file is optional - if .env doesn't exist, defaults will be used
-    env_file:
-      - .env
+    # .env file is optional - if it exists, it will be automatically loaded by docker compose
+    # All environment variables have defaults defined below
     environment:
       - NODE_ENV=${NODE_ENV:-development}
       - PORT=${PORT:-3000}
