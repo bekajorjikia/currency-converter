@@ -42,9 +42,9 @@ export class MonobankService {
     });
 
     // Configure Circuit Breaker
-    // Opens after 5 failures, resets after 30 seconds
+    // Opens after 50% of requests fail within the rolling window, resets after 30 seconds
     const circuitBreakerOptions = {
-      timeout: 5000, // 5 seconds timeout
+      timeout: 6000, // 6 seconds timeout (slightly higher than axios timeout to allow request to complete or timeout first)
       errorThresholdPercentage: 50, // Open circuit after 50% of requests fail
       resetTimeout: 30000, // Try again after 30 seconds
       rollingCountTimeout: 60000, // Count failures over 60 seconds
@@ -88,7 +88,7 @@ export class MonobankService {
         error &&
         typeof error === 'object' &&
         'name' in error &&
-        error.name === 'CircuitBreakerOpenError'
+        (error as { name?: string }).name === 'CircuitBreakerOpenError'
       ) {
         throw new MonobankApiException(
           'Monobank API is currently unavailable. Please try again later.'
