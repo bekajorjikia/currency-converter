@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { IConversionStrategy } from '../interfaces/conversion.strategy';
 import { Rate } from '../interfaces/rate.interface';
 
@@ -29,7 +29,7 @@ export class ConversionStrategyService {
    * @param amount Amount to convert
    * @param rates Available exchange rates
    * @returns Converted amount
-   * @throws Error if no strategy can handle the conversion
+   * @throws BadRequestException if no strategy can handle the conversion
    */
   convert(
     from: string,
@@ -43,8 +43,8 @@ export class ConversionStrategyService {
     );
 
     if (!strategy) {
-      throw new Error(
-        `No conversion strategy available for ${from.toUpperCase()} → ${to.toUpperCase()}`,
+      throw new BadRequestException(
+        `No conversion strategy available for ${from.toUpperCase()} → ${to.toUpperCase()}. Rate not found.`,
       );
     }
 

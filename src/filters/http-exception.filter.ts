@@ -54,7 +54,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       originalMessage = exception.message;
       // Use generic message for 500 errors in production
       // Show detailed information in development
-      if (status >= 500 && !this.isDevelopment) {
+      if (status >= HttpStatus.INTERNAL_SERVER_ERROR && !this.isDevelopment) {
         message = 'An internal server error occurred. Please try again later.';
       } else {
         message = exception.message;
@@ -90,12 +90,16 @@ export class HttpExceptionFilter implements ExceptionFilter {
     };
 
     // Add stack trace in development (only for 500+ errors)
-    if (this.isDevelopment && status >= 500 && exception instanceof Error) {
+    if (
+      this.isDevelopment &&
+      status >= HttpStatus.INTERNAL_SERVER_ERROR &&
+      exception instanceof Error
+    ) {
       errorResponse.stack = exception.stack;
     }
 
     // Log the error
-    if (status >= 500) {
+    if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
       this.logger.error(
         `${request.method} ${request.url} - ${status} - ${originalMessage || message}`,
         exception instanceof Error ? exception.stack : undefined,
