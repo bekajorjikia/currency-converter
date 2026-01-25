@@ -1,6 +1,7 @@
 import { Injectable, Logger, Inject } from '@nestjs/common';
-import type { IRatesRepository } from './repositories/rates.repository.interface';
+import type { IRatesRepository } from './interfaces/rates.repository.interface';
 import { ConversionStrategyService } from './strategies/conversion-strategy.service';
+import { ConversionResultDto } from '../dto/conversion-result.dto';
 
 const DECIMAL_PLACES = 2; // Standard currency decimal places
 
@@ -23,25 +24,24 @@ export class CurrencyConversionService {
    * @param from Source currency code (ISO 4217)
    * @param to Target currency code (ISO 4217)
    * @param amount Amount to convert
-   * @returns Converted amount
+   * @returns ConversionResultDto with conversion result
    */
   async convert(
     from: string,
     to: string,
     amount: number,
-  ): Promise<{ from: string; to: string; amount: number; result: number }> {
-    const fromUpper = from.toUpperCase();
-    const toUpper = to.toUpperCase();
-
+  ): Promise<ConversionResultDto> {
+    // DTO validation with @Transform ensures from and to are already uppercase
     // If same currency, return amount as is (rounded)
-    if (fromUpper === toUpper) {
+    if (from === to) {
       const roundedAmount = this.roundToDecimalPlaces(amount, DECIMAL_PLACES);
-      return {
-        from: fromUpper,
-        to: toUpper,
+      const result: ConversionResultDto = {
+        from,
+        to,
         amount,
         result: roundedAmount,
       };
+      return result;
     }
 
     // Fetch rates from repository
@@ -50,8 +50,8 @@ export class CurrencyConversionService {
     // Use Strategy Pattern to perform conversion
     // The strategy service will try strategies in order until one can handle it
     const convertedAmount = this.conversionStrategyService.convert(
-      fromUpper,
-      toUpper,
+      from,
+      to,
       amount,
       rates,
     );
@@ -59,15 +59,16 @@ export class CurrencyConversionService {
     const result = this.roundToDecimalPlaces(convertedAmount, DECIMAL_PLACES);
 
     this.logger.debug(
-      `Converted ${amount} ${fromUpper} = ${result} ${toUpper}`,
+      `Converted ${amount} ${from} = ${result} ${to}`,
     );
 
-    return {
-      from: fromUpper,
-      to: toUpper,
+    const conversionResult: ConversionResultDto = {
+      from,
+      to,
       amount,
       result,
     };
+    return conversionResult;
   }
 
   /**

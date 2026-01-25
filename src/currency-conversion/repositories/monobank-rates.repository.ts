@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { IRatesRepository } from './rates.repository.interface';
+import { IRatesRepository } from '../interfaces/rates.repository.interface';
 import { Rate } from '../interfaces/rate.interface';
-import { MonobankService, MonobankRate } from '../../monobank/monobank.service';
+import { MonobankService } from '../../monobank/monobank.service';
+import { MonobankRate } from '../../monobank/interfaces/monobank-rate.interface';
 import { CURRENCY_CODE_MAP } from '../constants/currency-code.map';
 import { CacheService } from '../../common/services/cache.service';
 import { isValidRate } from '../helpers/rate.helper';
@@ -14,7 +15,7 @@ import { isValidRate } from '../helpers/rate.helper';
 @Injectable()
 export class MonobankRatesRepository implements IRatesRepository {
   private readonly logger = new Logger(MonobankRatesRepository.name);
-  private readonly cacheKey = 'monobank:rates';
+  private readonly cacheKey = 'monobank';
 
   constructor(
     private readonly monobankService: MonobankService,

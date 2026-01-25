@@ -1,7 +1,7 @@
 import { Module, OnModuleInit } from '@nestjs/common';
 import { CurrencyConversionService } from './currency-conversion.service';
 import { MonobankRatesRepository } from './repositories/monobank-rates.repository';
-import { IRatesRepository } from './repositories/rates.repository.interface';
+import { IRatesRepository } from './interfaces/rates.repository.interface';
 import { MonobankModule } from '../monobank/monobank.module';
 import { CacheModule } from '../common/services/cache.module';
 import { ConversionStrategyService } from './strategies/conversion-strategy.service';

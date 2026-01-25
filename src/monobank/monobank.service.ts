@@ -5,15 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import axiosRetry from 'axios-retry';
 import CircuitBreaker from 'opossum';
 import { MonobankApiException } from '../common/exceptions/monobank-api.exception';
-
-export interface MonobankRate {
-  currencyCodeA: number;
-  currencyCodeB: number;
-  date: number;
-  rateBuy?: number;
-  rateSell?: number;
-  rateCross?: number;
-}
+import { MonobankRate } from './interfaces/monobank-rate.interface';
 
 @Injectable()
 export class MonobankService {

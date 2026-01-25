@@ -51,7 +51,9 @@ This application follows NestJS best practices and implements several enterprise
 - `MonobankRatesRepository` implements the repository interface
 - Separates data access logic from business logic
 - Makes it easy to swap data sources (e.g., add another exchange rate provider)
-- **Location**: `src/currency-conversion/repositories/`
+- **Location**: 
+  - Interface: `src/currency-conversion/interfaces/rates.repository.interface.ts`
+  - Implementation: `src/currency-conversion/repositories/monobank-rates.repository.ts`
 
 #### 3. **Strategy Pattern**
 - `IConversionStrategy` interface for different conversion methods
@@ -59,16 +61,11 @@ This application follows NestJS best practices and implements several enterprise
 - `DirectConversionStrategy`: Handles direct currency pairs
 - `CrossConversionStrategy`: Handles conversions via base currency (UAH)
 - Enables easy extension with new conversion methods without modifying existing code
-- **Location**: `src/currency-conversion/strategies/`
+- **Location**: 
+  - Interface: `src/currency-conversion/interfaces/conversion.strategy.ts`
+  - Strategies: `src/currency-conversion/strategies/`
 
-#### 4. **Rate Provider Strategy Pattern**
-- `IRateProviderStrategy` interface for different rate providers
-- `RateProviderService` manages multiple strategies
-- `MonobankRateProviderStrategy` implements the Monobank provider
-- Enables easy extension with new rate providers (e.g., NBU, PrivatBank)
-- **Location**: `src/currency-conversion/strategies/`
-
-#### 5. **Cache-Aside Pattern**
+#### 4. **Cache-Aside Pattern**
 - Implemented in `MonobankRatesRepository.fetchRates()`
 - **Flow**:
   1. Check Redis cache first
@@ -90,25 +87,24 @@ src/
 │   ├── currency-conversion.module.ts
 │   ├── currency-conversion.service.ts    # Business logic
 │   ├── repositories/                # Data access layer
-│   │   ├── rates.repository.interface.ts
 │   │   └── monobank-rates.repository.ts
 │   ├── strategies/                  # Strategy pattern implementation
-│   │   ├── conversion.strategy.ts
 │   │   ├── conversion-strategy.service.ts
 │   │   ├── direct-conversion.strategy.ts
-│   │   ├── cross-conversion.strategy.ts
-│   │   ├── rate-provider.strategy.ts
-│   │   ├── rate-provider.service.ts
-│   │   └── monobank-rate-provider.strategy.ts
-│   ├── interfaces/                  # Type definitions
-│   │   └── rate.interface.ts
+│   │   └── cross-conversion.strategy.ts
+│   ├── interfaces/                  # Type definitions and interfaces
+│   │   ├── rate.interface.ts
+│   │   ├── rates.repository.interface.ts
+│   │   └── conversion.strategy.ts
 │   ├── helpers/                     # Utility functions
 │   │   └── rate.helper.ts
 │   └── constants/                   # Constants
 │       └── currency-code.map.ts
 ├── monobank/                        # Monobank API integration
 │   ├── monobank.module.ts
-│   └── monobank.service.ts          # HTTP client with retry/circuit breaker
+│   ├── monobank.service.ts          # HTTP client with retry/circuit breaker
+│   └── interfaces/                  # Monobank type definitions
+│       └── monobank-rate.interface.ts
 ├── common/
 │   ├── services/                    # Shared services
 │   │   ├── cache.service.ts         # Redis cache implementation
@@ -159,7 +155,7 @@ src/
 
 ### Caching Strategy
 
-- **Cache Key**: `rates:monobank:rates`
+- **Cache Key**: `rates:monobank`
 - **TTL**: Configurable via `RATES_TTL_SECONDS` (default: 300 seconds / 5 minutes)
 - **Cache Invalidation**: Automatic expiration based on TTL
 - **Cache-Aside Pattern**: Check cache → Fetch if miss → Store in cache

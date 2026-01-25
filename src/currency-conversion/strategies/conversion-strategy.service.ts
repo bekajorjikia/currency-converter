@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { IConversionStrategy } from './conversion.strategy';
+import { IConversionStrategy } from '../interfaces/conversion.strategy';
 import { Rate } from '../interfaces/rate.interface';
 
 /**
