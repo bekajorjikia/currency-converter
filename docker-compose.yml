@@ -6,6 +6,7 @@ services:
     container_name: currency-converter-app
     ports:
       - "${PORT:-3000}:3000"
+    # env_file is optional - if .env doesn't exist, defaults will be used
     env_file:
       - .env
     environment:
