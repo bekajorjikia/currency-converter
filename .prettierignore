@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Build outputs
+dist/
+coverage/
+*.js
+*.d.ts
+*.map
+
+# Config files
+*.config.js
+*.config.mjs
+tsconfig.build.json
+
+# Test files (optional - remove if you want to format tests)
+test/
+*.spec.ts
+*.e2e-spec.ts
+
+# Docker
+Dockerfile*
+docker-compose.yml
+
+# Other
+.git/
+.vscode/
+.idea/
+
