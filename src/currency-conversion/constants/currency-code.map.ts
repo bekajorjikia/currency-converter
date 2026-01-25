@@ -110,4 +110,3 @@ export const CURRENCY_CODE_MAP: Record<number, string> = {
   886: 'YER', // Yemeni Rial
   710: 'ZAR', // South African Rand
 };
-

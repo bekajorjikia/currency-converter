@@ -1,7 +1,6 @@
 import { Module, OnModuleInit } from '@nestjs/common';
 import { CurrencyConversionService } from './currency-conversion.service';
 import { MonobankRatesRepository } from './repositories/monobank-rates.repository';
-import { IRatesRepository } from './interfaces/rates.repository.interface';
 import { MonobankModule } from '../monobank/monobank.module';
 import { CacheModule } from '../common/services/cache.module';
 import { ConversionStrategyService } from './strategies/conversion-strategy.service';
@@ -26,7 +25,7 @@ export class CurrencyConversionModule implements OnModuleInit {
   constructor(
     private readonly conversionStrategyService: ConversionStrategyService,
     private readonly directConversionStrategy: DirectConversionStrategy,
-    private readonly crossConversionStrategy: CrossConversionStrategy,
+    private readonly crossConversionStrategy: CrossConversionStrategy
   ) {}
 
   onModuleInit() {
@@ -34,12 +33,11 @@ export class CurrencyConversionModule implements OnModuleInit {
     // Strategies are tried in the order they are registered
     // Direct conversion is tried first (faster, more accurate)
     this.conversionStrategyService.registerStrategy(
-      this.directConversionStrategy,
+      this.directConversionStrategy
     );
     // Cross conversion via UAH is used as fallback
     this.conversionStrategyService.registerStrategy(
-      this.crossConversionStrategy,
+      this.crossConversionStrategy
     );
   }
 }
-

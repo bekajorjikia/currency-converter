@@ -63,7 +63,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       this.logger.error(
         `Unhandled error: ${exception.message}`,
         exception.stack,
-        `${request.method} ${request.url}`,
+        `${request.method} ${request.url}`
       );
     }
 
@@ -102,15 +102,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
       this.logger.error(
         `${request.method} ${request.url} - ${status} - ${originalMessage || message}`,
-        exception instanceof Error ? exception.stack : undefined,
+        exception instanceof Error ? exception.stack : undefined
       );
     } else {
       this.logger.warn(
-        `${request.method} ${request.url} - ${status} - ${message}`,
+        `${request.method} ${request.url} - ${status} - ${message}`
       );
     }
 
     response.status(status).json(errorResponse);
   }
 }
-

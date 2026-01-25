@@ -1,4 +1,9 @@
-import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleInit,
+  OnModuleDestroy,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 
@@ -15,8 +20,12 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
   private isConnected = false;
 
   constructor(private readonly configService: ConfigService) {
-    const redisConfig = this.configService.get<{ host: string; port: number }>('redis');
-    const cacheConfig = this.configService.get<{ ratesTtlSeconds: number }>('cache');
+    const redisConfig = this.configService.get<{ host: string; port: number }>(
+      'redis'
+    );
+    const cacheConfig = this.configService.get<{ ratesTtlSeconds: number }>(
+      'cache'
+    );
 
     if (!redisConfig) {
       throw new Error('Redis configuration is missing');
@@ -29,7 +38,9 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
       port: redisConfig.port,
       retryStrategy: (times) => {
         const delay = Math.min(times * 50, 2000);
-        this.logger.warn(`Redis connection retry attempt ${times}, delay: ${delay}ms`);
+        this.logger.warn(
+          `Redis connection retry attempt ${times}, delay: ${delay}ms`
+        );
         return delay;
       },
       maxRetriesPerRequest: 3,
@@ -79,7 +90,7 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
       } catch (error) {
         this.logger.warn('Error closing Redis connection:', error);
         this.isConnected = false;
-      // Force disconnect if quit fails
+        // Force disconnect if quit fails
         this.redisClient.disconnect();
       }
     }
@@ -97,7 +108,7 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
     try {
       const fullKey = this.getFullKey(key);
       const cached = await this.redisClient.get(fullKey);
-      
+
       if (!cached) {
         return null;
       }
@@ -105,7 +116,10 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
       try {
         return JSON.parse(cached) as T;
       } catch (parseError) {
-        this.logger.warn(`Failed to parse cached data for key ${key}:`, parseError);
+        this.logger.warn(
+          `Failed to parse cached data for key ${key}:`,
+          parseError
+        );
         // Delete corrupted cache entry
         await this.delete(key).catch(() => {
           // Ignore delete errors
@@ -185,4 +199,3 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
     return `${this.cacheKeyPrefix}${key}`;
   }
 }
-

@@ -29,7 +29,7 @@ async function bootstrap() {
       transformOptions: {
         enableImplicitConversion: true,
       },
-    }),
+    })
   );
 
   // Set global prefix if configured
@@ -49,7 +49,7 @@ async function bootstrap() {
 
   const port = configService.get<number>('port', 3000);
   await app.listen(port);
-  
+
   console.log(`Application is running on: http://localhost:${port}`);
   if (globalPrefix) {
     console.log(`API prefix: /${globalPrefix}`);

@@ -25,11 +25,5 @@ export interface IConversionStrategy {
    * @param rates Available exchange rates
    * @returns Converted amount
    */
-  convert(
-    from: string,
-    to: string,
-    amount: number,
-    rates: Rate[],
-  ): number;
+  convert(from: string, to: string, amount: number, rates: Rate[]): number;
 }
-

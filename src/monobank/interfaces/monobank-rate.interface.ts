@@ -9,4 +9,3 @@ export interface MonobankRate {
   rateSell?: number;
   rateCross?: number;
 }
-

@@ -12,7 +12,7 @@ export class CurrencyConversionService {
   constructor(
     @Inject('IRatesRepository')
     private readonly ratesRepository: IRatesRepository,
-    private readonly conversionStrategyService: ConversionStrategyService,
+    private readonly conversionStrategyService: ConversionStrategyService
   ) {}
 
   /**
@@ -29,7 +29,7 @@ export class CurrencyConversionService {
   async convert(
     from: string,
     to: string,
-    amount: number,
+    amount: number
   ): Promise<ConversionResultDto> {
     // DTO validation with @Transform ensures from and to are already uppercase
     // If same currency, return amount as is (rounded)
@@ -53,14 +53,12 @@ export class CurrencyConversionService {
       from,
       to,
       amount,
-      rates,
+      rates
     );
 
     const result = this.roundToDecimalPlaces(convertedAmount, DECIMAL_PLACES);
 
-    this.logger.debug(
-      `Converted ${amount} ${from} = ${result} ${to}`,
-    );
+    this.logger.debug(`Converted ${amount} ${from} = ${result} ${to}`);
 
     const conversionResult: ConversionResultDto = {
       from,
@@ -80,4 +78,3 @@ export class CurrencyConversionService {
     return Math.round(value * factor) / factor;
   }
 }
-

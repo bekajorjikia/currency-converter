@@ -19,7 +19,7 @@ export class MonobankRatesRepository implements IRatesRepository {
 
   constructor(
     private readonly monobankService: MonobankService,
-    private readonly cacheService: CacheService,
+    private readonly cacheService: CacheService
   ) {}
 
   /**
@@ -57,7 +57,7 @@ export class MonobankRatesRepository implements IRatesRepository {
       if (cachedRates) {
         this.logger.warn(
           'API call failed, returning stale cache data',
-          error instanceof Error ? error.message : String(error),
+          error instanceof Error ? error.message : String(error)
         );
         return cachedRates;
       }
@@ -66,7 +66,10 @@ export class MonobankRatesRepository implements IRatesRepository {
       // MonobankService already handles retries and wraps errors in MonobankApiException
       // Re-throw the error as-is to preserve the original exception type and context
       // The service layer will handle HTTP exception mapping if needed
-      this.logger.error('Failed to fetch rates from Monobank API and no cache available', error);
+      this.logger.error(
+        'Failed to fetch rates from Monobank API and no cache available',
+        error
+      );
       throw error;
     }
   }
@@ -85,7 +88,7 @@ export class MonobankRatesRepository implements IRatesRepository {
       // Skip if currency codes are not recognized
       if (!ccy1 || !ccy2) {
         this.logger.warn(
-          `Skipping rate with unrecognized currency codes: ${mbRate.currencyCodeA} -> ${mbRate.currencyCodeB}`,
+          `Skipping rate with unrecognized currency codes: ${mbRate.currencyCodeA} -> ${mbRate.currencyCodeB}`
         );
         continue;
       }
@@ -102,7 +105,7 @@ export class MonobankRatesRepository implements IRatesRepository {
       } else {
         // Skip if no valid rate available
         this.logger.warn(
-          `Skipping rate with no valid rate value: ${ccy1} -> ${ccy2}`,
+          `Skipping rate with no valid rate value: ${ccy1} -> ${ccy2}`
         );
         continue;
       }
@@ -110,7 +113,7 @@ export class MonobankRatesRepository implements IRatesRepository {
       // Validate midRate using shared validation function
       if (!isValidRate(midRate)) {
         this.logger.warn(
-          `Skipping rate with invalid midRate value: ${ccy1} -> ${ccy2}, midRate: ${midRate}`,
+          `Skipping rate with invalid midRate value: ${ccy1} -> ${ccy2}, midRate: ${midRate}`
         );
         continue;
       }
@@ -121,7 +124,7 @@ export class MonobankRatesRepository implements IRatesRepository {
         (mbRate.rateSell !== undefined && !isValidRate(mbRate.rateSell))
       ) {
         this.logger.warn(
-          `Skipping rate with invalid buy/sell values: ${ccy1} -> ${ccy2}`,
+          `Skipping rate with invalid buy/sell values: ${ccy1} -> ${ccy2}`
         );
         continue;
       }
@@ -146,4 +149,3 @@ export class MonobankRatesRepository implements IRatesRepository {
     return CURRENCY_CODE_MAP[numericCode] || null;
   }
 }
-

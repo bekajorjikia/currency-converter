@@ -33,4 +33,3 @@ export default (): AppConfig => ({
     url: process.env.MONOBANK_URL || 'https://api.monobank.ua/bank/currency',
   },
 });
-

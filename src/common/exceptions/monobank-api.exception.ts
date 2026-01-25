@@ -9,8 +9,7 @@ export class MonobankApiException extends HttpException {
         error: 'Service Unavailable',
       },
       HttpStatus.SERVICE_UNAVAILABLE,
-      { cause },
+      { cause }
     );
   }
 }
-

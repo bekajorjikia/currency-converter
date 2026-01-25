@@ -8,4 +8,3 @@ import { MonobankService } from './monobank.service';
   exports: [MonobankService],
 })
 export class MonobankModule {}
-
