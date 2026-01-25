@@ -39,7 +39,7 @@ export class ConvertCurrencyDto {
   })
   @IsNumber(
     { maxDecimalPlaces: 2 },
-    { message: 'amount must be a number with at most 2 decimal places' },
+    { message: 'amount must be a number with at most 2 decimal places' }
   )
   @Min(0.01, { message: 'amount must be greater than 0' })
   @Max(Number.MAX_SAFE_INTEGER, {
@@ -47,4 +47,3 @@ export class ConvertCurrencyDto {
   })
   amount: number;
 }
-

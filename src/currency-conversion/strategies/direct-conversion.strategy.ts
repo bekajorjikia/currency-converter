@@ -15,23 +15,17 @@ export class DirectConversionStrategy implements IConversionStrategy {
     return rate !== null;
   }
 
-  convert(
-    from: string,
-    to: string,
-    amount: number,
-    rates: Rate[],
-  ): number {
+  convert(from: string, to: string, amount: number, rates: Rate[]): number {
     const fromUpper = from.toUpperCase();
     const toUpper = to.toUpperCase();
     const rate = getRate(fromUpper, toUpper, rates);
 
     if (rate === null) {
       throw new Error(
-        `Direct conversion rate not found for ${fromUpper} → ${toUpper}`,
+        `Direct conversion rate not found for ${fromUpper} → ${toUpper}`
       );
     }
 
     return amount * rate;
   }
 }
-

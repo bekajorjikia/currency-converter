@@ -25,4 +25,3 @@ export class ConversionResultDto {
   })
   result: number;
 }
-

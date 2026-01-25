@@ -19,7 +19,9 @@ export class ConversionStrategyService {
    */
   registerStrategy(strategy: IConversionStrategy): void {
     this.strategies.push(strategy);
-    this.logger.debug(`Registered conversion strategy: ${strategy.constructor.name}`);
+    this.logger.debug(
+      `Registered conversion strategy: ${strategy.constructor.name}`
+    );
   }
 
   /**
@@ -31,28 +33,20 @@ export class ConversionStrategyService {
    * @returns Converted amount
    * @throws BadRequestException if no strategy can handle the conversion
    */
-  convert(
-    from: string,
-    to: string,
-    amount: number,
-    rates: Rate[],
-  ): number {
+  convert(from: string, to: string, amount: number, rates: Rate[]): number {
     // Find the first strategy that can handle this conversion
-    const strategy = this.strategies.find((s) =>
-      s.canHandle(from, to, rates),
-    );
+    const strategy = this.strategies.find((s) => s.canHandle(from, to, rates));
 
     if (!strategy) {
       throw new BadRequestException(
-        `No conversion strategy available for ${from.toUpperCase()} → ${to.toUpperCase()}. Rate not found.`,
+        `No conversion strategy available for ${from.toUpperCase()} → ${to.toUpperCase()}. Rate not found.`
       );
     }
 
     this.logger.debug(
-      `Using conversion strategy: ${strategy.constructor.name} for ${from.toUpperCase()} → ${to.toUpperCase()}`,
+      `Using conversion strategy: ${strategy.constructor.name} for ${from.toUpperCase()} → ${to.toUpperCase()}`
     );
 
     return strategy.convert(from, to, amount, rates);
   }
 }
-

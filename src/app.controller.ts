@@ -2,18 +2,13 @@ import { Controller, Post, Body, HttpCode } from '@nestjs/common';
 import { CurrencyConversionService } from './currency-conversion/currency-conversion.service';
 import { ConvertCurrencyDto } from './dto/convert-currency.dto';
 import { ConversionResultDto } from './dto/conversion-result.dto';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiResponse,
-  ApiBody,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBody } from '@nestjs/swagger';
 
 @ApiTags('Currency Converter')
 @Controller()
 export class AppController {
   constructor(
-    private readonly currencyConversionService: CurrencyConversionService,
+    private readonly currencyConversionService: CurrencyConversionService
   ) {}
 
   @Post('convert')
@@ -38,12 +33,12 @@ export class AppController {
     description: 'Request timeout',
   })
   async convertCurrency(
-    @Body() dto: ConvertCurrencyDto,
+    @Body() dto: ConvertCurrencyDto
   ): Promise<ConversionResultDto> {
     return await this.currencyConversionService.convert(
       dto.from,
       dto.to,
-      dto.amount,
+      dto.amount
     );
   }
 }

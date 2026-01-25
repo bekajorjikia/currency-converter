@@ -9,4 +9,3 @@ export interface Rate {
   rateCross?: number;
   midRate: number; // Calculated mid rate
 }
-

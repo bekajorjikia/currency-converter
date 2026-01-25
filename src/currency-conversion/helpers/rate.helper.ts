@@ -23,7 +23,7 @@ export function isValidRate(rate: number): boolean {
 export function getRate(
   from: string,
   to: string,
-  rates: Rate[],
+  rates: Rate[]
 ): number | null {
   // Defensive check: rates should always be an array from repository
   // But in case of corrupted cache or unexpected data, we handle it gracefully
@@ -42,7 +42,7 @@ export function getRate(
 
   // Try direct rate: from -> to
   const directRate = rates.find(
-    (rate) => rate.ccy1 === fromUpper && rate.ccy2 === toUpper,
+    (rate) => rate.ccy1 === fromUpper && rate.ccy2 === toUpper
   );
 
   if (directRate && isValidRate(directRate.midRate)) {
@@ -51,7 +51,7 @@ export function getRate(
 
   // Try inverted rate: to -> from (invert: if A/B = r, then B/A = 1/r)
   const invertedRate = rates.find(
-    (rate) => rate.ccy1 === toUpper && rate.ccy2 === fromUpper,
+    (rate) => rate.ccy1 === toUpper && rate.ccy2 === fromUpper
   );
 
   if (invertedRate && isValidRate(invertedRate.midRate)) {
@@ -64,4 +64,3 @@ export function getRate(
 
   return null;
 }
-

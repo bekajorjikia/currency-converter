@@ -15,7 +15,7 @@ export class MonobankService {
 
   constructor(
     private readonly httpService: HttpService,
-    private readonly configService: ConfigService,
+    private readonly configService: ConfigService
   ) {
     const url = this.configService.get<string>('monobank.url');
     if (!url) {
@@ -36,7 +36,7 @@ export class MonobankService {
       },
       onRetry: (retryCount, error) => {
         this.logger.warn(
-          `Monobank API retry attempt ${retryCount}: ${error.message}`,
+          `Monobank API retry attempt ${retryCount}: ${error.message}`
         );
       },
     });
@@ -54,7 +54,7 @@ export class MonobankService {
 
     this.circuitBreaker = new CircuitBreaker(
       this.fetchExchangeRatesInternal.bind(this),
-      circuitBreakerOptions,
+      circuitBreakerOptions
     );
 
     // Circuit Breaker event handlers
@@ -91,7 +91,7 @@ export class MonobankService {
         error.name === 'CircuitBreakerOpenError'
       ) {
         throw new MonobankApiException(
-          'Monobank API is currently unavailable. Please try again later.',
+          'Monobank API is currently unavailable. Please try again later.'
         );
       }
 
@@ -104,7 +104,7 @@ export class MonobankService {
       // Error logging is handled by the global exception filter
       throw new MonobankApiException(
         'Unable to fetch exchange rates from Monobank API. Please try again later.',
-        error instanceof Error ? error : new Error(String(error)),
+        error instanceof Error ? error : new Error(String(error))
       );
     }
   }
@@ -120,16 +120,15 @@ export class MonobankService {
         headers: {
           'User-Agent': 'Currency-Converter/1.0',
         },
-      }),
+      })
     );
 
     if (!response.data || !Array.isArray(response.data)) {
       throw new MonobankApiException(
-        'Invalid response format from Monobank API',
+        'Invalid response format from Monobank API'
       );
     }
 
     return response.data;
   }
 }
-

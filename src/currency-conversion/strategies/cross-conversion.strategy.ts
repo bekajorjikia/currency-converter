@@ -24,12 +24,7 @@ export class CrossConversionStrategy implements IConversionStrategy {
     return fromToBaseRate !== null && baseToToRate !== null;
   }
 
-  convert(
-    from: string,
-    to: string,
-    amount: number,
-    rates: Rate[],
-  ): number {
+  convert(from: string, to: string, amount: number, rates: Rate[]): number {
     const fromUpper = from.toUpperCase();
     const toUpper = to.toUpperCase();
 
@@ -47,7 +42,7 @@ export class CrossConversionStrategy implements IConversionStrategy {
       }
 
       throw new BadRequestException(
-        `Rate not found. Missing rates: ${missingRates.join(', ')}`,
+        `Rate not found. Missing rates: ${missingRates.join(', ')}`
       );
     }
 
@@ -55,4 +50,3 @@ export class CrossConversionStrategy implements IConversionStrategy {
     return amount * fromToBaseRate * baseToToRate;
   }
 }
-
