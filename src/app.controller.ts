@@ -25,12 +25,8 @@ export class AppController {
     description: 'Invalid request or rate not found',
   })
   @ApiResponse({
-    status: 502,
+    status: 503,
     description: 'Monobank API unavailable',
-  })
-  @ApiResponse({
-    status: 504,
-    description: 'Request timeout',
   })
   async convertCurrency(
     @Body() dto: ConvertCurrencyDto
