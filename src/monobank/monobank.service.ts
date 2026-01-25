@@ -84,7 +84,12 @@ export class MonobankService {
       return await this.circuitBreaker.fire();
     } catch (error) {
       // Circuit breaker errors
-      if (error.name === 'CircuitBreakerOpenError') {
+      if (
+        error &&
+        typeof error === 'object' &&
+        'name' in error &&
+        error.name === 'CircuitBreakerOpenError'
+      ) {
         throw new MonobankApiException(
           'Monobank API is currently unavailable. Please try again later.',
         );

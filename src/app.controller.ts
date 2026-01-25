@@ -1,4 +1,4 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, HttpCode } from '@nestjs/common';
 import { CurrencyConversionService } from './currency-conversion/currency-conversion.service';
 import { ConvertCurrencyDto } from './dto/convert-currency.dto';
 import { ConversionResultDto } from './dto/conversion-result.dto';
@@ -17,6 +17,7 @@ export class AppController {
   ) {}
 
   @Post('convert')
+  @HttpCode(200)
   @ApiOperation({ summary: 'Convert currency from one to another' })
   @ApiBody({ type: ConvertCurrencyDto })
   @ApiResponse({

@@ -172,7 +172,7 @@ export class CacheService implements OnModuleInit, OnModuleDestroy {
       // Update connection status based on ping result
       this.isConnected = isAvailable;
       return isAvailable;
-    } catch (error) {
+    } catch {
       this.isConnected = false;
       return false;
     }
