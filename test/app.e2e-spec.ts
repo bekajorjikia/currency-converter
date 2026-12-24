@@ -46,6 +46,10 @@ describe('AppController (e2e)', () => {
     );
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   afterAll(async () => {
     await app.close();
   });
@@ -63,15 +67,14 @@ describe('AppController (e2e)', () => {
         .spyOn(currencyConversionService, 'convert')
         .mockResolvedValue(mockResult);
 
-      const response =
-        request(app.getHttpServer())
-          .post('/convert')
-          .send({
-            from: 'USD',
-            to: 'EUR',
-            amount: 100,
-          })
-          .expect(200);
+      const response = await request(app.getHttpServer())
+        .post('/convert')
+        .send({
+          from: 'USD',
+          to: 'EUR',
+          amount: 100,
+        })
+        .expect(200);
 
       expect(response.body).toEqual(mockResult);
       expect(currencyConversionService.convert).toHaveBeenCalledWith(
@@ -93,7 +96,7 @@ describe('AppController (e2e)', () => {
         .spyOn(currencyConversionService, 'convert')
         .mockResolvedValue(mockResult);
 
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'usd',
@@ -110,7 +113,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for invalid currency code (too short)', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'US',
@@ -121,7 +124,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for invalid currency code (too long)', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'USDD',
@@ -132,7 +135,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for invalid currency code (non-alphabetic)', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'US1',
@@ -143,7 +146,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for missing from field', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           to: 'EUR',
@@ -153,7 +156,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for missing to field', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'USD',
@@ -163,7 +166,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for missing amount field', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'USD',
@@ -173,7 +176,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for negative amount', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'USD',
@@ -184,7 +187,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for zero amount', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'USD',
@@ -195,7 +198,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for amount with more than 2 decimal places', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'USD',
@@ -206,7 +209,7 @@ describe('AppController (e2e)', () => {
     });
 
     it('should return 400 for non-numeric amount', async () => {
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'USD',
@@ -228,15 +231,14 @@ describe('AppController (e2e)', () => {
         .spyOn(currencyConversionService, 'convert')
         .mockResolvedValue(mockResult);
 
-      const response =
-        request(app.getHttpServer())
-          .post('/convert')
-          .send({
-            from: 'USD',
-            to: 'USD',
-            amount: 100.5,
-          })
-          .expect(200);
+      const response = await request(app.getHttpServer())
+        .post('/convert')
+        .send({
+          from: 'USD',
+          to: 'USD',
+          amount: 100.5,
+        })
+        .expect(200);
 
       expect(response.body).toEqual(mockResult);
     });
@@ -248,7 +250,7 @@ describe('AppController (e2e)', () => {
         .spyOn(currencyConversionService, 'convert')
         .mockRejectedValue(new Error('Rate not found'));
 
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'USD',
@@ -270,7 +272,7 @@ describe('AppController (e2e)', () => {
         .spyOn(currencyConversionService, 'convert')
         .mockResolvedValue(mockResult);
 
-      request(app.getHttpServer())
+      await request(app.getHttpServer())
         .post('/convert')
         .send({
           from: 'USD',

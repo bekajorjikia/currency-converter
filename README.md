@@ -5,6 +5,7 @@ A NestJS API that converts currencies using Monobank exchange rates.
 ## How it works
 
 - Rates are cached in Redis (cache-aside, 5 minutes by default).
+- Concurrent requests in one NestJS process share the same in-flight rate lookup. Once it settles, the next lookup can read Redis or retry the provider.
 - Failed Monobank requests are retried with exponential backoff, behind a circuit breaker.
 - If a request to Monobank fails, the API checks Redis again. It can use rates another request has cached in the meantime. If the key has expired and no fresh rates are available, the conversion fails.
 - When there is no direct rate between two currencies, the conversion goes through UAH.
@@ -46,6 +47,8 @@ REDIS_HOST=localhost npm run start:dev
 | `MONOBANK_URL` | `https://api.monobank.ua/bank/currency` | Rates source |
 
 ## Tests
+
+The [repository tests](src/currency-conversion/repositories/monobank-rates.repository.spec.ts) cover simultaneous cache misses, recovery after a failed request, and a second cache read after a provider error. The HTTP tests exercise the NestJS endpoint with Supertest.
 
 ```bash
 npm test

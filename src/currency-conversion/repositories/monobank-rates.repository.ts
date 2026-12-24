@@ -22,56 +22,40 @@ export class MonobankRatesRepository implements IRatesRepository {
     private readonly cacheService: CacheService
   ) {}
 
-  /**
-   * Fetches exchange rates from Monobank API and converts to internal Rate format
-   * Implements cache-aside pattern:
-   * 1. Check cache first
-   * 2. If cache miss, fetch from API
-   * 3. Store in cache for future requests
-   * Uses MonobankService which includes retry logic and error handling
-   */
-  async fetchRates(): Promise<Rate[]> {
-    try {
-      // Cache-aside: Try to get from cache first
-      const cachedRates = await this.cacheService.get<Rate[]>(this.cacheKey);
-      if (cachedRates) {
-        this.logger.debug('Returning rates from cache');
-        return cachedRates;
-      }
+  // The provider returns the same list for every currency pair. Share an
+  // in-flight read within this process, including when Redis is offline.
+  private pendingRates?: Promise<Rate[]>;
 
-      // Cache miss: Fetch from API
-      this.logger.debug('Cache miss, fetching rates from Monobank API');
-      const monobankRates = await this.monobankService.fetchExchangeRates();
-      const rates = this.mapToInternalFormat(monobankRates);
-
-      // Store in cache (async, don't wait - fire and forget)
-      // If cache fails, we still return the rates (graceful degradation)
-      this.cacheService.set(this.cacheKey, rates).catch((error) => {
-        this.logger.warn('Failed to cache rates (non-critical):', error);
+  fetchRates(): Promise<Rate[]> {
+    if (!this.pendingRates) {
+      this.pendingRates = this.loadRates().finally(() => {
+        this.pendingRates = undefined;
       });
+    }
+    return this.pendingRates;
+  }
 
-      return rates;
-    } catch (error) {
-      // If API call fails, try to return stale cache data if available
-      const cachedRates = await this.cacheService.get<Rate[]>(this.cacheKey);
-      if (cachedRates) {
-        this.logger.warn(
-          'API call failed, returning stale cache data',
-          error instanceof Error ? error.message : String(error)
-        );
-        return cachedRates;
-      }
+  private async loadRates(): Promise<Rate[]> {
+    const cached = await this.cacheService.get<Rate[]>(this.cacheKey);
+    if (cached) return cached;
 
-      // No cache available, re-throw the error
-      // MonobankService already handles retries and wraps errors in MonobankApiException
-      // Re-throw the error as-is to preserve the original exception type and context
-      // The service layer will handle HTTP exception mapping if needed
-      this.logger.error(
-        'Failed to fetch rates from Monobank API and no cache available',
-        error
+    let rates: Rate[];
+    try {
+      rates = this.mapToInternalFormat(
+        await this.monobankService.fetchExchangeRates()
       );
+    } catch (error) {
+      // Another instance may have populated Redis during provider retries.
+      const refreshed = await this.cacheService.get<Rate[]>(this.cacheKey);
+      if (refreshed) return refreshed;
       throw error;
     }
+
+    // A failed cache write must not discard a valid provider response.
+    this.cacheService.set(this.cacheKey, rates).catch((error) => {
+      this.logger.warn('Failed to cache exchange rates', error);
+    });
+    return rates;
   }
 
   /**
